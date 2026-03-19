@@ -1,0 +1,35 @@
+{"level":"info","ts":"2026-03-13T23:02:04.507+0800","caller":"logger/logger.go:153","msg":"Server configured to run on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:02:04.507+0800","caller":"logger/logger.go:153","msg":"Database: data.db"}
+{"level":"info","ts":"2026-03-13T23:02:04.507+0800","caller":"logger/logger.go:153","msg":"Log level: info, Log file: app.log"}
+{"level":"info","ts":"2026-03-13T23:02:04.507+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:02:04.507+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:02:34.541+0800","caller":"logger/logger.go:153","msg":"Server configured to run on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:02:34.541+0800","caller":"logger/logger.go:153","msg":"Database: data.db"}
+{"level":"info","ts":"2026-03-13T23:02:34.541+0800","caller":"logger/logger.go:153","msg":"Log level: info, Log file: app.log"}
+{"level":"info","ts":"2026-03-13T23:02:34.541+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:02:34.541+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:02:50.882+0800","caller":"logger/logger.go:153","msg":"Server configured to run on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:02:50.885+0800","caller":"logger/logger.go:153","msg":"Database: data.db"}
+{"level":"info","ts":"2026-03-13T23:02:50.885+0800","caller":"logger/logger.go:153","msg":"Log level: info, Log file: app.log"}
+{"level":"info","ts":"2026-03-13T23:02:50.885+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:02:50.885+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:03:26.682+0800","caller":"logger/logger.go:153","msg":"Server configured to run on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:03:26.685+0800","caller":"logger/logger.go:153","msg":"Database: data.db"}
+{"level":"info","ts":"2026-03-13T23:03:26.685+0800","caller":"logger/logger.go:153","msg":"Log level: info, Log file: app.log"}
+{"level":"info","ts":"2026-03-13T23:03:26.685+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:03:26.685+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:10:57.854+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:10:57.856+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:10:57.856+0800","caller":"logger/logger.go:153","msg":"Server started on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:10:57.857+0800","caller":"logger/logger.go:153","msg":"WebSocket endpoint: ws://0.0.0.0:8080/ws"}
+{"level":"info","ts":"2026-03-13T23:10:57.857+0800","caller":"logger/logger.go:153","msg":"OpenPanda Test Agent is ready!"}
+{"level":"info","ts":"2026-03-13T23:11:54.583+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-13T23:11:54.583+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-13T23:11:54.584+0800","caller":"logger/logger.go:153","msg":"Server started on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-13T23:11:54.584+0800","caller":"logger/logger.go:153","msg":"WebSocket endpoint: ws://0.0.0.0:8080/ws"}
+{"level":"info","ts":"2026-03-13T23:11:54.584+0800","caller":"logger/logger.go:153","msg":"OpenPanda Test Agent is ready!"}
+{"level":"info","ts":"2026-03-14T11:23:18.948+0800","caller":"logger/logger.go:153","msg":"Database initialized successfully!"}
+{"level":"info","ts":"2026-03-14T11:23:18.951+0800","caller":"logger/logger.go:153","msg":"Tables created: projects, features, testcases, defects, environments, test_results"}
+{"level":"info","ts":"2026-03-14T11:23:18.953+0800","caller":"logger/logger.go:153","msg":"Server started on 0.0.0.0:8080"}
+{"level":"info","ts":"2026-03-14T11:23:18.953+0800","caller":"logger/logger.go:153","msg":"WebSocket endpoint: ws://0.0.0.0:8080/ws"}
+{"level":"info","ts":"2026-03-14T11:23:18.953+0800","caller":"logger/logger.go:153","msg":"OpenPanda Test Agent is ready!"}

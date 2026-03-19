@@ -1,0 +1,21 @@
+apiVersion: v2
+name: openpanda
+description: |
+  AI-Powered Testing Agent with IM Integration and MCP Tools
+  - Backend: Go application (ports 8080, 8081)
+  - Frontend: React + Vite + Nginx
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - testing
+  - automation
+  - ai
+  - agent
+  - mcp
+  - playwright
+maintainers:
+  - name: OpenPanda Team
+    email: team@openpanda.io
+sources:
+  - https://github.com/openpanda/openpanda

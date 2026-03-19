@@ -1,0 +1,14 @@
+# Application Configuration
+# Environment variables override these values:
+# SERVER_PORT, SERVER_HOST, DATABASE_PATH, LOG_LEVEL, LOG_FILE
+
+server:
+  port: 8080
+  host: "0.0.0.0"
+
+database:
+  path: "data.db"
+
+log:
+  level: "info"
+  file: "app.log"

@@ -1,0 +1,62 @@
+{{/*
+Deploy OpenPanda application
+*/}}
+{{- $fullName := include "openpanda.fullname" . -}}
+{{- $backendFullName := printf "%s-backend" $fullName -}}
+{{- $frontendFullName := printf "%s-frontend" $fullName -}}
+
+Welcome to OpenPanda!
+
+{{- if .Release.IsInstall }}
+The Helm chart has been installed successfully in namespace {{ .Release.Namespace }}.
+{{- else }}
+The Helm chart has been upgraded successfully.
+{{- end }}
+
+Application Components:
+-----------------------
+1. Backend:    {{ $backendFullName }}
+   - HTTP API:  port 8080
+   - WebSocket Gateway: port 8081
+
+2. Frontend:   {{ $frontendFullName }}
+   - HTTP:      port 80
+
+{{- if .Values.ingress.enabled }}
+Ingress:
+--------
+{{- range .Values.ingress.hosts }}
+  - http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- end }}
+
+{{- if .Values.backend.autoscaling.enabled }}
+Autoscaling:
+------------
+Backend:  {{ .Values.backend.autoscaling.minReplicas }} - {{ .Values.backend.autoscaling.maxReplicas }} replicas
+Frontend: {{ .Values.frontend.autoscaling.minReplicas }} - {{ .Values.frontend.autoscaling.maxReplicas }} replicas
+{{- end }}
+
+Next Steps:
+-----------
+1. Check pod status:
+   kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ .Values.global.name }}
+
+2. View logs:
+   kubectl logs -n {{ .Release.Namespace }} -l component=backend
+   kubectl logs -n {{ .Release.Namespace }} -l component=frontend
+
+3. Access the application:
+{{- if .Values.ingress.enabled }}
+   {{- range .Values.ingress.hosts }}
+   - http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .host }}
+   {{- end }}
+{{- else }}
+   - Use port-forward:
+     kubectl port-forward -n {{ .Release.Namespace }} svc/{{ $frontendFullName }} 8080:80
+{{- end }}
+
+{{- if .Values.backend.env }}
+Note: Some environment variables are configured to use secrets.
+Make sure the referenced secrets exist in the namespace.
+{{- end }}

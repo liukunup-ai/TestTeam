@@ -1,0 +1,88 @@
+project_name = "test-agent"
+builds = [
+  {
+    id = "test-agent-linux-amd64",
+    go = "1.25"
+    src = "backend"
+    binary = "test-agent"
+    env = {"CGO_ENABLED": "0"}
+    flags = ["-s", "-w"]
+    ldflags = [
+      "-s",
+      "-w",
+      "-X main.version={{.Version}}",
+      "-X main.build={{.Commit}}",
+    ]
+    hooks = [
+      {
+        hook = "make -C backend clean"
+        condition = "pre-build"
+      }
+    ]
+    category = "cli"
+    description = "Test Agent CLI"
+    maintainer = "developer@example.com"
+    homepage = "https://github.com/example/test-agent"
+  },
+  {
+    id = "test-agent-linux-arm64",
+    go = "1.25"
+    src = "backend"
+    binary = "test-agent"
+    env = {"CGO_ENABLED": "0", "GOARCH": "arm64"}
+    flags = ["-s", "-w"]
+    ldflags = ["-s", "-w"]
+    category = "cli"
+  },
+  {
+    id = "test-agent-darwin-amd64",
+    go = "1.25"
+    src = "backend"
+    binary = "test-agent"
+    env = {"CGO_ENABLED": "0", "GOOS": "darwin", "GOARCH": "amd64"}
+    flags = ["-s", "-w"]
+    ldflags = ["-s", "-w"]
+    category = "cli"
+  },
+  {
+    id = "test-agent-darwin-arm64",
+    go = "1.25"
+    src = "backend"
+    binary = "test-agent"
+    env = {"CGO_ENABLED": "0", "GOOS": "darwin", "GOARCH": "arm64"}
+    flags = ["-s", "-w"]
+    ldflags = ["-s", "-w"]
+    category = "cli"
+  },
+  {
+    id = "test-agent-windows-amd64",
+    go = "1.25"
+    src = "backend"
+    binary = "test-agent.exe"
+    env = {"CGO_ENABLED": "0", "GOOS": "windows"}
+    flags = ["-s", "-w"]
+    ldflags = ["-s", "-w"]
+    category = "cli"
+    description = "Test Agent for Windows"
+  },
+]
+
+archives = [
+  {
+    id = "test-agent-archive"
+    builds = ["test-agent-linux-amd64", "test-agent-darwin-amd64", "test-agent-windows-amd64"]
+    format = "tar"
+    format_overrides = [
+      {
+        goos = "windows"
+        format = "zip"
+      }
+    ]
+    files = [
+      "backend/configs/**"
+    ]
+    wrap = "directory"
+  },
+]
+
+checksum = "sha256"

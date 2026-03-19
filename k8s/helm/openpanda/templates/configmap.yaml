@@ -1,0 +1,24 @@
+{{- $fullName := include "openpanda.fullname" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullName }}-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "openpanda.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    # Application Configuration
+    # Environment variables override these values:
+    # SERVER_PORT, SERVER_HOST, DATABASE_PATH, LOG_LEVEL, LOG_FILE
+
+    server:
+      port: {{ .Values.backend.config.server.port }}
+      host: "{{ .Values.backend.config.server.host }}"
+
+    database:
+      path: "{{ .Values.backend.config.database.path }}"
+
+    log:
+      level: "{{ .Values.backend.config.log.level }}"
+      file: "{{ .Values.backend.config.log.file }}"

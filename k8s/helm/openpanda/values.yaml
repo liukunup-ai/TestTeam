@@ -1,0 +1,161 @@
+# Default values for OpenPanda Helm chart
+
+# Global settings
+global:
+  name: openpanda
+  namespace: default
+  labels: {}
+    # app: openpanda
+    # environment: production
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: openpanda.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+        - path: /api
+          pathType: Prefix
+          service: backend
+        - path: /ws
+          pathType: Prefix
+          service: backend
+  tls:
+    enabled: true
+    secretName: openpanda-tls
+
+# Backend configuration
+backend:
+  replicaCount: 2
+  image:
+    repository: openpanda/backend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+  imagePullSecrets: []
+  service:
+    type: ClusterIP
+    ports:
+      - name: http
+        port: 8080
+        targetPort: 8080
+      - name: gateway
+        port: 8081
+        targetPort: 8081
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  config:
+    server:
+      port: 8080
+      host: "0.0.0.0"
+    database:
+      path: "data.db"
+    log:
+      level: "info"
+      file: "app.log"
+  env: []
+    # - name: TG_BOT_TOKEN
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: openpanda-secrets
+    #       key: tg-bot-token
+    # - name: DISCORD_TOKEN
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: openpanda-secrets
+    #       key: discord-token
+
+# Frontend configuration
+frontend:
+  replicaCount: 2
+  image:
+    repository: openpanda/frontend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+  imagePullSecrets: []
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  nginx:
+    # Backend API proxy (WebSocket-aware)
+    proxyApiUrl: "http://openpanda-backend:8080"
+    # WebSocket gateway proxy
+    proxyWsUrl: "ws://openpanda-backend:8081"
+
+# ServiceMonitor for Prometheus
+prometheus:
+  enabled: false
+  serviceMonitor:
+    interval: 30s
+    scrapeTimeout: 10s

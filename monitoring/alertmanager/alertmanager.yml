@@ -1,0 +1,225 @@
+# AlertManager Configuration for Test Agent
+# Phase 8 - Alert Rules & Notification Channels
+
+global:
+  # Resolve timeout for alerts
+  resolve_timeout: 5m
+  
+  # SMTP configuration for email notifications
+  smtp_from: 'alertmanager@test-agent.io'
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_auth_username: 'alerts@test-agent.io'
+  smtp_auth_password: '${SMTP_AUTH_PASSWORD}'
+  smtp_require_tls: true
+
+# Template files for custom notification formatting
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Notification receivers
+receivers:
+  # Default receiver - all alerts go here
+  - name: 'default-receiver'
+    email_configs:
+      - send_resolved: true
+        to: 'ops-team@test-agent.io'
+        headers:
+          subject: 'Test Agent Alert: {{ .GroupLabels.alertname }}'
+        html: |
+          <h2>Alert: {{ .GroupLabels.alertname }}</h2>
+          <p><strong>Severity:</strong> {{ .Labels.severity }}</p>
+          <p><strong>Description:</strong> {{ .Annotations.description }}</p>
+          <p><strong>Job:</strong> {{ .Labels.job }}</p>
+          <p><strong>Instance:</strong> {{ .Labels.instance }}</p>
+          <hr>
+          <p><em>AlertManager - Test Agent</em></p>
+    slack_configs:
+      - send_resolved: true
+        api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#alerts'
+        title: 'Test Agent Alert: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+            *Alert:* {{ .Annotations.summary }}
+            *Severity:* {{ .Labels.severity }}
+            *Description:* {{ .Annotations.description }}
+            *Job:* {{ .Labels.job }}
+            *Instance:* {{ .Labels.instance }}
+            *Time:* {{ .StartsAt }}
+          {{ end }}
+        fallback: '{{ .GroupLabels.alertname }} - {{ .GroupLabels.job }}'
+        color: '{{ if eq .Labels.severity "critical" }}danger{{ else }}warning{{ end }}'
+        footer: 'Test Agent AlertManager'
+
+  # Critical alerts receiver - PagerDuty integration
+  - name: 'critical-receiver'
+    email_configs:
+      - send_resolved: true
+        to: 'oncall@test-agent.io'
+        headers:
+          subject: 'CRITICAL: Test Agent Alert - {{ .GroupLabels.alertname }}'
+    slack_configs:
+      - send_resolved: true
+        api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#critical-alerts'
+        title: '🚨 CRITICAL: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+            🚨 *Alert:* {{ .Annotations.summary }}
+            🔴 *Severity:* {{ .Labels.severity }}
+            📝 *Description:* {{ .Annotations.description }}
+            💼 *Job:* {{ .Labels.job }}
+            🖥️ *Instance:* {{ .Labels.instance }}
+            ⏰ *Time:* {{ .StartsAt }}
+          {{ end }}
+        color: 'danger'
+        footer: 'Test Agent AlertManager'
+    pagerduty_configs:
+      - send_resolved: true
+        service_key: '${PAGERDUTY_SERVICE_KEY}'
+        severity: '{{ .Labels.severity }}'
+        details:
+          alertname: '{{ .GroupLabels.alertname }}'
+          job: '{{ .Labels.job }}'
+          instance: '{{ .Labels.instance }}'
+          description: '{{ .Annotations.description }}'
+
+  # Warning alerts receiver
+  - name: 'warning-receiver'
+    email_configs:
+      - send_resolved: true
+        to: 'dev-team@test-agent.io'
+    slack_configs:
+      - send_resolved: true
+        api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#warnings'
+        title: '⚠️ Warning: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+            ⚠️ *Alert:* {{ .Annotations.summary }}
+            🟡 *Severity:* {{ .Labels.severity }}
+            📝 *Description:* {{ .Annotations.description }}
+            💼 *Job:* {{ .Labels.job }}
+          {{ end }}
+        color: 'warning'
+        footer: 'Test Agent AlertManager'
+
+  # Development/Testing receiver (for non-production)
+  - name: 'dev-receiver'
+    slack_configs:
+      - send_resolved: true
+        api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#dev-alerts'
+        title: '🛠️ Dev Alert: {{ .GroupLabels.alertname }}'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        color: '#00FF00'
+
+# Alert routing configuration
+route:
+  # Default receiver for unmatched alerts
+  receiver: 'default-receiver'
+  
+  # Group alerts by these labels
+  group_by:
+    - alertname
+    - job
+    - environment
+  
+  # How long to wait before sending a notification about new alerts
+  group_wait: 30s
+  
+  # How long to wait before sending a notification when a new group is created
+  group_interval: 5m
+  
+  # How long to wait before resolving an alert
+  repeat_interval: 4h
+  
+  # Route matching rules - routes alerts to appropriate receivers based on labels
+  routes:
+    # Critical severity alerts
+    - match:
+        severity: critical
+      receiver: 'critical-receiver'
+      group_wait: 10s
+      repeat_interval: 1h
+    
+    # Warning severity alerts
+    - match:
+        severity: warning
+      receiver: 'warning-receiver'
+      group_interval: 10m
+    
+    # Backend service alerts
+    - match:
+        job: test-agent-backend
+      receiver: 'critical-receiver'
+      continue: true
+    
+    # Gateway service alerts
+    - match:
+        job: test-agent-gateway
+      receiver: 'critical-receiver'
+      continue: true
+    
+    # Development environment alerts (if labeled)
+    - match:
+        environment: development
+      receiver: 'dev-receiver'
+
+# Inhibition rules - suppress alerts based on certain conditions
+inhibit_rules:
+  # Inhibit high error rate alerts when backend is down
+  # (If backend is down, we don't care about high error rate)
+  - source_match:
+      alertname: 'BackendDown'
+    target_match:
+      alertname: 'HighErrorRate'
+    equal:
+      - job
+  
+  # Inhibit high error rate alerts when gateway is down
+  - source_match:
+      alertname: 'GatewayDown'
+    target_match:
+      alertname: 'HighErrorRate'
+    equal:
+      - job
+  
+  # Inhibit high latency alerts when service is down
+  - source_match:
+      alertname: 'BackendDown'
+    target_match:
+      alertname: 'HighRequestLatency'
+    equal:
+      - job
+  
+  - source_match:
+      alertname: 'GatewayDown'
+    target_match:
+      alertname: 'HighRequestLatency'
+    equal:
+      - job
+  
+  # Inhibit high connections alerts when service is down
+  - source_match:
+      alertname: 'BackendDown'
+    target_match:
+      alertname: 'HighActiveConnections'
+    equal:
+      - job
+  
+  - source_match:
+      alertname: 'GatewayDown'
+    target_match:
+      alertname: 'HighActiveConnections'
+    equal:
+      - job
+  
+  # Suppress lower severity if critical alert exists for same service
+  - source_match:
+      severity: critical
+    target_match:
+      severity: warning
+    equal:
+      - job
+      - alertname

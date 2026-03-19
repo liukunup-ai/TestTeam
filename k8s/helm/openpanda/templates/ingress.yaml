@@ -1,0 +1,41 @@
+{{- $fullName := include "openpanda.fullname" . -}}
+{{- $backendFullName := printf "%s-backend" $fullName -}}
+{{- $frontendFullName := printf "%s-frontend" $fullName -}}
+{{- if .Values.ingress.enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "openpanda.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        {{- range .Values.ingress.hosts }}
+        - {{ .host }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{- if eq .service "backend" }}{{ $backendFullName }}{{- else }}{{ $frontendFullName }}{{- end }}
+                port:
+                  number: {{- if eq .service "backend" }}8080{{- else }}80{{- end }}
+          {{- end }}
+    {{- end }}
+{{- end }}

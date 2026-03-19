@@ -1,0 +1,55 @@
+groups:
+  - name: test-agent-alerts
+    rules:
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency detected"
+          description: "95th percentile latency is above 5 seconds for {{ $labels.job }}"
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is above 5% for {{ $labels.job }}"
+
+      - alert: HighActiveConnections
+        expr: http_active_connections > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High number of active connections"
+          description: "Active connections exceeded 1000 for {{ $labels.job }}"
+
+      - alert: BackendDown
+        expr: up{job="test-agent-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend is down"
+          description: "Test agent backend has been down for more than 1 minute"
+
+      - alert: GatewayDown
+        expr: up{job="test-agent-gateway"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Gateway is down"
+          description: "Test agent gateway has been down for more than 1 minute"
+
+  - name: test-agent-recording-rules
+    rules:
+      - record: job:http_requests_total:rate5m
+        expr: rate(http_requests_total[5m])
+
+      - record: job:http_request_duration_seconds_p95:rate5m
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))
